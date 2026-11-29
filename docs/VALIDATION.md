@@ -806,7 +806,7 @@ O arquivo foi reaberto pelo parser e exportado para o OOFEM 3.0 real. No Windows
 
 O equilíbrio independente exige +96 kN de reação vertical. O resultado do solver fecha em +96.000 N. A flecha e o momento acima são saídas efetivamente parseadas do OOFEM, não estimativas analíticas.
 
-Uma execução limpa da interface desktop também não foi possível aqui; portanto não há atritos de uso observados que se possam relatar como fatos. O roteiro documenta pontos de atenção encontrados nos contratos existentes: projeto espacial em vez de plano, conexão explícita de cada nó interno, liberação de Ry/Rz com Rx rígido nas barras articuladas, perímetro apoiado do painel horizontal e estabilidade longitudinal por contraventamento. A validação automatizada cobre o projeto e as distribuições, mas não simula o percurso manual desde a tela inicial.
+Em 29/11/2026, a execução limpa no Windows com o pacote oficial 0.3.0 da revisão `bcbe84c` percorreu o lançamento do pórtico A desde o vazio: eixos, pavimentos, material, duas seções, 12 nós, 14 barras, 11 barras articuladas, duas bases engastadas e três conexões internas. A replicação produziu 36 nós, 42 barras, seis apoios e nove conexões internas, mas preservou as articulações apenas nas 11 barras originais. Os membros copiados não continham `connectionI`/`connectionJ`. Esse defeito foi reproduzido primeiro por um teste que falhou e corrigido pela cópia independente das duas ligações, incluindo as molas locais. O teste também verifica que editar uma réplica não altera outra nem o original. A continuação integral no desktop corrigido permanece pendente até a geração do novo pacote.
 
 Para reproduzir as verificações executáveis disponíveis:
 
