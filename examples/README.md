@@ -1,4 +1,44 @@
-# Pórtico em L com envelope de esforços
+# Exemplos do KStruct
+
+## Pórtico em L com envelope de esforços
+
+## Galpão didático com três pórticos e treliças
+
+O [projeto do galpão](galpao-trelica-12x8.kstruct.json) foi montado em XYZ e pode ser reaberto para continuar a edição. A geometria principal tem vão transversal de 12 m, três pórticos nos eixos longitudinais A, B e C (Y = 0, 4 e 8 m) e cobertura horizontal na cota Z = 6 m. O banzo superior de cada treliça é uma barra física contínua. Montantes e diagonais chegam a nós internos explícitos, sem dividir esse banzo. Os eixos de análise continuam ligados ao mesmo ID físico.
+
+### Reconstruir a partir de um projeto vazio
+
+1. Na tela inicial, escolha **Novo pórtico espacial**. Em **Eixos e pavimentos**, use X = 0, 3, 6, 9 e 12 m; Y = 0, 4 e 8 m; Z = 0, 4,5 e 6 m. Trabalhe em XYZ, com metro, newton e pascal no modelo. A tabela abaixo nomeia as linhas; a cota dos pontos altos e baixos é indicada no passo 3.
+
+   | Eixo longitudinal | Coordenada Y | Base | Cobertura |
+   | --- | ---: | --- | --- |
+   | A | 0 m | `A0` | `A6` |
+   | B | 4 m | `B0` | `B6` |
+   | C | 8 m | `C0` | `C6` |
+
+2. Cadastre um material de aço com E = 200 GPa, ν = 0,30, ρ = 7.850 kg/m³ e α = 12 × 10⁻⁶ 1/K. Use uma seção retangular de 0,30 × 0,45 m para pilares e banzos superiores, e outra de 0,08 × 0,08 m para barras da treliça e contraventamentos. A atribuição é apenas didática, não uma verificação de dimensionamento.
+
+3. No plano de trabalho **XZ**, lance o pórtico A com **Barra** (`B`) em **Dois pontos**. Os pilares ligam (X,Y,Z) = (0,0,0) a (0,0,6) e (12,0,0) a (12,0,6). O banzo superior deve ser **uma barra só** de (0,0,6) a (12,0,6). O banzo inferior fica em Z = 4,5 m: lance quatro trechos entre X = 0, 3, 6, 9 e 12 m. Em cada X = 3, 6 e 9 m, ligue um montante entre Z = 6 e 4,5 m. Complete cada painel de 3 m com uma diagonal alternada: nos painéis 1 e 3, do nó inferior esquerdo ao superior direito; nos painéis 2 e 4, do superior esquerdo ao inferior direito.
+
+4. No inspetor, selecione cada diagonal, montante e trecho do banzo inferior. Nas pontas **i** e **j**, mantenha as três translações rígidas, mantenha **Rx rígido** e deixe **Ry e Rz livres**. Assim, as barras ficam articuladas à flexão sem deixar um giro livre em torno do próprio eixo, que criaria um modo torsional sem rigidez. Mantenha a ligação de pilares e banzo superior rígida. Engaste os seis nós de base (X = 0 e 12 m nos eixos A, B e C) em todos os graus de liberdade.
+
+5. O banzo superior continua sendo um único objeto físico. Depois de desenhar os três nós intermediários (X = 3, 6 e 9 m em Z = 6 m), selecione o banzo e abra **Conexões da malha**. Em **Nó interno**, escolha cada nó e clique **Conectar**. Repita nos três pórticos. O comando registra a incidência na análise, mantém o ID do banzo e permite consultar seu diagrama inteiro. Não use **Dividir** para esse detalhe.
+
+6. Selecione todo o pórtico A e use **Replicar** com vetor (ΔX, ΔY, ΔZ) = (0, 4, 0) m e duas cópias. Ative **Copiar apoios**. Assim se obtêm B e C com a mesma treliça; confira visualmente a posição das três bases e das barras antes de prosseguir.
+
+7. Em planta XY na cota Z = 6 m, una por barras contínuas os beirais: (0,0,6) a (0,8,6) e (12,0,6) a (12,8,6). Em **Conexões da malha**, conecte cada barra ao nó correspondente no eixo B. Para estabilidade longitudinal, coloque uma diagonal articulada no plano da cobertura por vão: (0,0,6)–(12,4,6) entre A–B e (0,4,6)–(12,8,6) entre B–C. Em cada lateral (X = 0 e 12 m), coloque uma diagonal articulada em cada vão; alterne o sentido A-base–B-cobertura e B-cobertura–C-base. Essas diagonais laterais e as duas da cobertura dão estabilidade fora do plano. Os cruzamentos projetados sem nó intencional permanecem sem ligação.
+
+8. Em planta XY, com pavimento ativo na cota Z = 6 m, clique **Novo painel de carga** e lance dois painéis horizontais, ambos com distribuição **Duas direções · 45°**, eixo Z e intensidade −1 kN/m². No painel PC1, escolha A = (0,0,6), B = (12,0,6) e D = (0,4,6); no PC2, A = (0,4,6), B = (12,4,6) e D = (0,8,6). Confira a prévia da área e das parcelas por viga e aplique cada painel. Eles compartilham somente a linha do pórtico B. Deixe o peso próprio desativado no padrão G; ele não está incluído na carga de 96 kN.
+
+9. Salve como arquivo `.kstruct.json`, feche-o e abra-o de novo. No desktop, escolha o caso **EL · carga vertical isolada** e clique **Analisar**. Nas reações, some Fz de todos os apoios. Para a checagem da barra física, selecione o banzo superior do pórtico B e consulte o ponto em X/L = 0,5; anote também UZ do nó interno correspondente. Compare com a conferência de OOFEM 3.0 em [VALIDATION](../docs/VALIDATION.md#ks-52--galpão-didático-com-treliças-e-painel-de-carga): UZ = −0,5582 mm em `F2T2`, My = −9,0406 kN·m em `F2BC` no meio do vão e ΣRz = +96,000 kN.
+
+### Conferências antes da análise
+
+Cada painel tem 12 × 4 = 48 m². Os dois juntos cobrem 96 m² em planta. A resultante vertical definida é `−1 kN/m² × 96 m² = −96 kN`; sem peso próprio ou outra ação, o equilíbrio global exige `ΣRz = +96 kN`. O centro da cobertura está em (6, 4, 6) m, logo o momento da carga em relação à origem é (−384, +576, 0) kN·m. Estes são valores de equilíbrio calculados independentemente, não resultados lidos do OOFEM. As áreas e o total de força de cada painel podem ser comparados com a prévia antes de analisar.
+
+**Pontos de atenção do modelo e do fluxo.** O novo projeto começa no modo plano; o roteiro inicia em **Novo pórtico espacial**. Um nó desenhado no meio de uma barra não se conecta automaticamente: cada incidência no banzo usa **Conexões da malha**. A ferramenta de painel exige os quatro lados apoiados por barras no mesmo plano e não aceita superfícies inclinadas. A prévia por viga e os dois conjuntos de diagonais ajudam a conferir a transferência e a estabilidade geométrica. Esses pontos foram confirmados pelos contratos do domínio e pela documentação; ainda não foram observados em uma execução limpa no desktop.
+
+**Variante de cobertura inclinada.** O painel de carga da KS-47 só distribui em retângulos horizontais. Para uma cobertura inclinada apoiada por treliças, calcule os vãos tributários na projeção horizontal e aplique cargas distribuídas verticais às vigas inclinadas, em vez de declarar um painel inclinado nessa ferramenta. Para inclinação θ, comprimento horizontal Lh e comprimento inclinado `Ls = Lh/cos(θ)`, converta a pressão vertical `qv` por área projetada em linha vertical `qz = qv · b · cos(θ)`, sendo b a largura tributária horizontal. Assim `qz · Ls = qv · b · Lh`. Não confunda pressão normal por área real com ação vertical por área projetada. O painel espacial inclinado é uma placa resistente e representa outro modelo estrutural.
 
 O [projeto de exemplo](portico-em-l-envelopes.kstruct.json) reproduz o [benchmark de envelopes](../docs/VALIDATION.md#envelopes-de-esforços). É um modelo espacial com um pilar de 3 m engastado na base e uma viga V1 de 4 m. As duas barras têm seção de 15 × 20 cm. Os padrões `G` e `P` aplicam forças e momentos na extremidade livre da viga.
 

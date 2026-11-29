@@ -778,6 +778,45 @@ Um ensaio separado engasta diretamente as quatro extremidades do perímetro. Par
 
 O teste confronta esses esforços com a saída do OOFEM para 2, 8 e 16 subdivisões por barra, com tolerâncias de 1 N e 1 N·m. Confira também o caso de dois painéis vizinhos, no qual a viga comum recebe 40 kN, e a combinação de ações globais em X e Z com carga manual e fator negativo. Execute `OOFEM_BIN=/caminho/para/oofem npm test -- tests/tributary-loads.test.ts`. O teste de interface em `tests/e2e/slab.spec.ts` percorre o lançamento, a prévia por viga, o histórico, a reabertura, a exportação e a análise.
 
+## KS-52 · galpão didático com treliças e painel de carga
+
+Projeto reconstruível: [`galpao-trelica-12x8.kstruct.json`](../examples/galpao-trelica-12x8.kstruct.json). O roteiro de criação desde **Novo pórtico espacial**, com coordenadas, barras, ligações articuladas, conexões da malha, contraventamentos e carga, está em [`examples/README.md`](../examples/README.md#galpão-didático-com-três-pórticos-e-treliças).
+
+O modelo tem três pórticos transversais de 12 m nos eixos Y = 0, 4 e 8 m, cobertura horizontal na cota Z = 6 m e dois painéis coplanares de 12 × 4 m. O padrão G aplica −1.000 N/m² na direção global Z nos dois painéis e mantém peso próprio desativado. O teste de exemplo reabre o JSON pelo schema vigente, verifica `analysisErrors`, `loadPanelErrors`, as 11 conexões internas, as liberações Ry/Rz com Rx rígido que evitam giro torsional livre e a exportação do caso estático. Com `OOFEM_BIN` configurado, também resolve o exemplo no OOFEM e confere flecha, diagrama e equilíbrio.
+
+### Conferência independente por equilíbrio
+
+| Parcela | Área tributária | Ação vertical |
+| --- | ---: | ---: |
+| PC1 · entre A e B | 48 m² | −48 kN |
+| PC2 · entre B e C | 48 m² | −48 kN |
+| Total em planta | 96 m² | −96 kN |
+
+Para cada painel bidirecional 12 × 4 m, a regra de influência da KS-47 atribui 20 m² a cada borda de 12 m e 4 m² a cada borda de 4 m. Assim, as três vigas transversais recebem 20, 40 e 20 kN para baixo. Cada beiral longitudinal recebe 8 kN para baixo somando os dois painéis. A soma volta a −96 kN. Em relação à origem, a resultante atua em (6, 4, 6) m; seu momento é (−384, +576, 0) kN·m. Portanto, sem peso próprio ou outras ações, o equilíbrio global exige soma de reações verticais +96 kN e os momentos opostos. Esses números vêm de área, distribuição geométrica e equilíbrio estático; ainda não são valores extraídos da execução do OOFEM.
+
+### Resultado da análise numérica
+
+O arquivo foi reaberto pelo parser e exportado para o OOFEM 3.0 real. No Windows, o executável precisa encontrar `oofem.dll` no diretório `lib` irmão de `bin`; a validação foi executada com esse diretório no `PATH`. O teste condicional `tests/hangar-example.test.ts` repete a análise quando `OOFEM_BIN` está definido.
+
+| Conferência OOFEM | Resultado | Unidade exibida no KStruct |
+| --- | ---: | --- |
+| Nó superior central `F2T2` · UZ | −0,558215 | mm |
+| Banzo físico `F2BC` · x/L = 0,5 · My | −9,0406 | kN·m |
+| Soma das reações verticais ΣRz | +96,000 | kN |
+
+O equilíbrio independente exige +96 kN de reação vertical. O resultado do solver fecha em +96.000 N. A flecha e o momento acima são saídas efetivamente parseadas do OOFEM, não estimativas analíticas.
+
+Uma execução limpa da interface desktop também não foi possível aqui; portanto não há atritos de uso observados que se possam relatar como fatos. O roteiro documenta pontos de atenção encontrados nos contratos existentes: projeto espacial em vez de plano, conexão explícita de cada nó interno, liberação de Ry/Rz com Rx rígido nas barras articuladas, perímetro apoiado do painel horizontal e estabilidade longitudinal por contraventamento. A validação automatizada cobre o projeto e as distribuições, mas não simula o percurso manual desde a tela inicial.
+
+Para reproduzir as verificações executáveis disponíveis:
+
+```sh
+npm run check
+npm run build
+```
+
+Para uma variante de cobertura inclinada, consulte no roteiro a conversão entre pressão por área projetada e carga distribuída vertical por comprimento real; o painel da KS-47 permanece restrito a retângulos horizontais.
+
 ## KS-48 — Cortes da estrutura
 
 OOFEM 3.0, revisão `214b161`. Os ensaios em `tests/section-cuts.test.ts` usam a saída do processo nativo. Forças e momentos abaixo atuam sobre o lado negativo do plano. A referência independente soma as ações do corpo livre. As grandezas internas do aplicativo estão em N e m.
