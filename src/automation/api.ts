@@ -164,7 +164,7 @@ async function runNative(
         windowsHide: true,
         // Keep terminal signals on the CLI; cancellation goes through the
         // marker so the shared runner can stop OOFEM and clean its directory.
-        detached: true,
+        detached: process.platform !== "win32",
         stdio: ["pipe", "pipe", "pipe"],
       });
       let output = "",
