@@ -1,4 +1,5 @@
 import { SectionCutsDialog } from "./components/SectionCutsDialog";
+import { IfcDialog } from "./components/IfcDialog";
 import { LoadPanelDialog, newLoadPanel } from "./components/LoadPanelDialog";
 import {
   SurfacePanelDialog,
@@ -232,6 +233,7 @@ function sameAnalysisModel(a: Project, b: Project) {
 export default function App() {
   const { units } = useUnits();
   const [showCuts, setShowCuts] = useState(false);
+  const [showIfc, setShowIfc] = useState(false);
   const [showUnits, setShowUnits] = useState(false);
   const [history, dispatch] = useReducer(historyReducer, undefined, () => ({
     past: [],
@@ -1418,6 +1420,12 @@ Equilíbrio global verificado. ${outcome.result.panels ? "Consulte os deslocamen
       <div className="ribbon">
         {tab === "Modelo" && (
           <>
+            <div className="ribbon-group">
+              <button className="tool-button" onClick={() => setShowIfc(true)}>
+                <FolderOpen size={21} />
+                <span>Intercâmbio IFC</span>
+              </button>
+            </div>
             <div className="ribbon-group">
               <div className="ribbon-tools">
                 {(
@@ -2724,6 +2732,13 @@ Equilíbrio global verificado. ${outcome.result.panels ? "Consulte os deslocamen
             }
             setSettings(false);
           }}
+        />
+      )}
+      {showIfc && (
+        <IfcDialog
+          project={p}
+          close={() => setShowIfc(false)}
+          apply={(next) => edit((draft) => Object.assign(draft, next))}
         />
       )}
       {showCuts && (
